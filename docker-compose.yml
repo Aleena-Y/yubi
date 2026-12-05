@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-yubi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yubi_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-yubi_bond_engine}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-yubi}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-yubi}:${POSTGRES_PASSWORD:-yubi_secret}@postgres:5432/${POSTGRES_DB:-yubi_bond_engine}
+      USE_SQLITE_FALLBACK: "false"
+      APP_ENV: production
+    ports:
+      - "8000:8000"
+    command: ["uvicorn", "bond_engine.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app/frontend
+    volumes:
+      - ./frontend:/app/frontend
+    ports:
+      - "5173:5173"
+    command: ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0"]
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

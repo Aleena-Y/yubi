@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Rust
+target/
+**/*.rs.bk
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Data & Environment
+.env
+*.db
+*.sqlite
+data/processed/*.parquet
+!data/processed/.gitkeep
+!data/synthetic/.gitkeep
+!data/reference/.gitkeep
+benchmarks/results/*.json
+!benchmarks/results/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.log

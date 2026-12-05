@@ -1,0 +1,52 @@
+[build-system]
+requires = ["maturin>=1.16.0,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "yubi-bond-engine"
+version = "0.1.0"
+description = "High-Precision Deterministic Bond Pricing Engine for Indian Government Securities"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy==2.4.6",
+    "polars==2.2.0",
+    "scipy==1.17.1",
+    "openpyxl==3.1.5",
+    "fastapi==0.165.1",
+    "uvicorn==0.55.0",
+    "pydantic==2.14.4",
+    "sqlalchemy==2.1.10",
+    "psycopg2-binary==2.9.13",
+    "pyarrow==26.0.1",
+    "httpx==0.29.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "hypothesis==6.170.28",
+    "pytest-benchmark==5.3.1",
+    "QuantLib==1.44",
+    "ruff==0.17.6",
+    "maturin==1.16.0",
+]
+
+[tool.maturin]
+manifest-path = "src/rust_core/Cargo.toml"
+python-source = "src"
+module-name = "bond_engine._rust_core"
+features = ["pyo3/extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "scripts", "benchmarks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
