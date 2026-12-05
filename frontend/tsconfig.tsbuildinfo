@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/plot.tsx","./src/api.ts","./src/main.tsx","./src/plotly.d.ts","./src/types.ts","./src/vite-env.d.ts","./src/screens/batchlab.tsx","./src/screens/bondpricer.tsx","./src/screens/curvedashboard.tsx","./src/screens/demandlab.tsx"],"version":"5.9.3"}

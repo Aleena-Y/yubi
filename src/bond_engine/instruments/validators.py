@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from datetime import date
 
@@ -40,7 +41,9 @@ def validate_isin(isin: str, verify_checksum: bool = True) -> str:
     if len(cleaned) != 12:
         raise InvalidISINError(cleaned, f"Expected length 12, got {len(cleaned)}")
     if not _ISIN_PATTERN.match(cleaned):
-        raise InvalidISINError(cleaned, "Does not match ISO 6166 pattern ^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
+        raise InvalidISINError(
+            cleaned, "Does not match ISO 6166 pattern ^[A-Z]{2}[A-Z0-9]{9}[0-9]$"
+        )
     if verify_checksum:
         expected = compute_isin_check_digit(cleaned[:11])
         actual = int(cleaned[11])
@@ -66,10 +69,14 @@ def validate_term_sheet(
     """Validate financial term-sheet invariants."""
     validate_isin(isin, verify_checksum=True)
 
-    if face_value <= 0:
-        raise ValidationError(f"Face value must be positive, got {face_value}")
-    if redemption_value <= 0:
-        raise ValidationError(f"Redemption value must be positive, got {redemption_value}")
+    if not math.isfinite(face_value) or face_value <= 0:
+        raise ValidationError(f"Face value must be finite and positive, got {face_value}")
+    if not math.isfinite(redemption_value) or redemption_value <= 0:
+        raise ValidationError(
+            f"Redemption value must be finite and positive, got {redemption_value}"
+        )
+    if not math.isfinite(coupon_rate):
+        raise ValidationError(f"Coupon rate must be finite, got {coupon_rate}")
     if coupon_rate < 0 or coupon_rate > 1.0:
         raise ValidationError(
             f"Coupon rate must be in decimal form [0.0, 1.0], got {coupon_rate}"

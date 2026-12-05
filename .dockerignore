@@ -1,0 +1,13 @@
+.git
+.venv
+.hypothesis
+.pytest_cache
+.ruff_cache
+target
+frontend/node_modules
+frontend/dist
+data/processed
+benchmarks/results
+**/__pycache__
+**/*.pyd
+**/*.pdb

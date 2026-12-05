@@ -1,9 +1,14 @@
 PYTHON ?= python
-VENV_PYTHON ?= .venv/bin/python
+MATURIN ?= $(PYTHON) -m maturin
 
-.PHONY: run test benchmark lint format clean build-rust
+.PHONY: run run-python test benchmark lint format clean build-rust api frontend
 
-run:
+# Builds the Rust core (incrementally) and runs the end-to-end evaluation.
+run: build-rust
+	$(PYTHON) scripts/run_evaluation.py
+
+# Runs the evaluation with whatever backend is importable (pure Python is fine).
+run-python:
 	$(PYTHON) scripts/run_evaluation.py
 
 test:
@@ -20,7 +25,13 @@ format:
 	$(PYTHON) -m ruff format src tests scripts benchmarks
 
 build-rust:
-	$(PYTHON) -m maturin develop --release
+	$(MATURIN) develop --release
+
+api:
+	$(PYTHON) -m uvicorn bond_engine.api.app:app --host 0.0.0.0 --port 8000
+
+frontend:
+	cd frontend && npm run dev
 
 clean:
 	rm -rf .pytest_cache .ruff_cache target dist build *.egg-info

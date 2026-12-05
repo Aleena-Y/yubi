@@ -4,33 +4,50 @@ from __future__ import annotations
 
 import logging
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+
+def _env_bool(name: str, default: str = "true") -> bool:
+    return os.getenv(name, default).lower() in {"1", "true", "yes"}
 
 
 @dataclass(frozen=True)
 class Settings:
-    """Immutable application settings loaded from environment variables."""
+    """Immutable application settings loaded from environment variables.
 
-    app_env: str = os.getenv("APP_ENV", "development")
-    log_level: str = os.getenv("LOG_LEVEL", "INFO")
-    database_url: str = os.getenv(
-        "DATABASE_URL",
-        "postgresql+psycopg2://yubi:yubi_secret@localhost:5432/yubi_bond_engine",
+    Every field uses a ``default_factory`` so the environment is read when a
+    ``Settings`` instance is created (not at import time), which keeps tests
+    and containers isolated.
+    """
+
+    app_env: str = field(default_factory=lambda: os.getenv("APP_ENV", "development"))
+    log_level: str = field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"))
+    database_url: str = field(
+        default_factory=lambda: os.getenv(
+            "DATABASE_URL",
+            "postgresql+psycopg2://yubi:yubi_secret@localhost:5432/yubi_bond_engine",
+        )
     )
-    use_sqlite_fallback: bool = os.getenv("USE_SQLITE_FALLBACK", "true").lower() in {
-        "1",
-        "true",
-        "yes",
-    }
-    sqlite_path: Path = Path(os.getenv("SQLITE_PATH", "data/processed/bond_engine.db"))
-    raw_data_dir: Path = Path(os.getenv("RAW_DATA_DIR", "data/raw"))
-    processed_data_dir: Path = Path(os.getenv("PROCESSED_DATA_DIR", "data/processed"))
-    synthetic_data_dir: Path = Path(os.getenv("SYNTHETIC_DATA_DIR", "data/synthetic"))
-    reference_data_dir: Path = Path(os.getenv("REFERENCE_DATA_DIR", "data/reference"))
-    max_batch_size: int = int(os.getenv("MAX_BATCH_SIZE", "10000"))
-    api_host: str = os.getenv("API_HOST", "0.0.0.0")
-    api_port: int = int(os.getenv("API_PORT", "8000"))
+    use_sqlite_fallback: bool = field(default_factory=lambda: _env_bool("USE_SQLITE_FALLBACK"))
+    sqlite_path: Path = field(
+        default_factory=lambda: Path(os.getenv("SQLITE_PATH", "data/processed/bond_engine.db"))
+    )
+    raw_data_dir: Path = field(
+        default_factory=lambda: Path(os.getenv("RAW_DATA_DIR", "data/raw"))
+    )
+    processed_data_dir: Path = field(
+        default_factory=lambda: Path(os.getenv("PROCESSED_DATA_DIR", "data/processed"))
+    )
+    synthetic_data_dir: Path = field(
+        default_factory=lambda: Path(os.getenv("SYNTHETIC_DATA_DIR", "data/synthetic"))
+    )
+    reference_data_dir: Path = field(
+        default_factory=lambda: Path(os.getenv("REFERENCE_DATA_DIR", "data/reference"))
+    )
+    max_batch_size: int = field(default_factory=lambda: int(os.getenv("MAX_BATCH_SIZE", "10000")))
+    api_host: str = field(default_factory=lambda: os.getenv("API_HOST", "0.0.0.0"))
+    api_port: int = field(default_factory=lambda: int(os.getenv("API_PORT", "8000")))
 
 
 def get_settings() -> Settings:

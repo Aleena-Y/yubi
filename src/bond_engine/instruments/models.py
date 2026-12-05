@@ -38,6 +38,7 @@ class BondInstrument:
     explicit_coupon_dates: tuple[date, ...] | None = None
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "isin", self.isin.strip().upper())
         validate_term_sheet(
             isin=self.isin,
             instrument_type=self.instrument_type,
