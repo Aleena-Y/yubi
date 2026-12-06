@@ -1,7 +1,7 @@
 # Submission Header: Problem 1 - High-Precision Bond Pricing Engine
 
-Candidate Name: [Full Name]
-Institution & Roll Identifier: [College Name | Roll Number]
+Candidate Name: Aleena Yogindar
+Institution & Roll Identifier: VIT chennai| 23BDS1003
 GitHub Repository Link: [Public repository URL]
 Target Commit Hash: [Exact 7-to-40 character SHA]
 
